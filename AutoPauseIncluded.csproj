@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <RootNamespace>OxygenNotIncluded.Mods.AutoPauseIncluded</RootNamespace>
+    <AssemblyName>ModPauseIncluded</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Deterministic>true</Deterministic>
+    <ILRepackExe>$(PkgILRepack)\tools\ILRepack.exe</ILRepackExe>
+    <MonoApi40>/Library/Frameworks/Mono.framework/Versions/Current/lib/mono/4.0-api</MonoApi40>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ILRepack" Version="2.0.18" GeneratePathProperty="true" PrivateAssets="all" />
+    <PackageReference Include="PLib" Version="4.26.0" GeneratePathProperty="true" PrivateAssets="all" />
+  </ItemGroup>
+  <PropertyGroup>
+    <AssemblySearchPaths>$(AssemblySearchPaths);$(PkgPLib)/lib/net48</AssemblySearchPaths>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src\**\*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="0Harmony" Private="false" />
+    <Reference Include="Assembly-CSharp" Private="false" />
+    <Reference Include="Assembly-CSharp-firstpass" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" Private="false" />
+    <Reference Include="netstandard" Private="false" />
+    <Reference Include="PLib" Private="false" />
+    <Reference Include="Newtonsoft.Json" Private="false" />
+    <Reference Include="UnityEngine" Private="false" />
+    <Reference Include="UnityEngine.UI" Private="false" />
+    <Reference Include="UnityEngine.UIModule" Private="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="mod_info.yaml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="lib\OnyLib\OnyLib.csproj" />
+  </ItemGroup>
+  <Target Name="MergeMod" AfterTargets="Build">
+    <ItemGroup>
+      <MergeInput Include="$(OutDir)$(TargetFileName)" />
+      <MergeInput Include="@(ReferenceCopyLocalPaths->WithMetadataValue('ReferenceSourceTarget', 'ProjectReference')->WithMetadataValue('Extension', '.dll'))" />
+      <MergeInput Include="$(PkgPLib)\lib\net48\PLib.dll" />
+    </ItemGroup>
+    <PropertyGroup>
+      <ILRepackRunner Condition="$([MSBuild]::IsOSPlatform('OSX'))">mono</ILRepackRunner>
+      <ILRepackTargetPlatform Condition="$([MSBuild]::IsOSPlatform('OSX'))">/targetplatform:v4,&quot;$(MonoApi40)&quot;</ILRepackTargetPlatform>
+    </PropertyGroup>
+    <Exec Command="&quot;$(ILRepackRunner)&quot; &quot;$(ILRepackExe)&quot; $(ILRepackTargetPlatform) /lib:&quot;$(GameManagedDir)&quot; /out:&quot;$(OutDir)$(Configuration).Mod.$(TargetFileName)&quot; @(MergeInput->'&quot;%(FullPath)&quot;', ' ')" />
+  </Target>
+</Project>

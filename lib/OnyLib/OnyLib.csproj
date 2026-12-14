@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>Ony.OxygenNotIncluded.Lib</AssemblyName>
+    <RootNamespace>Ony.OxygenNotIncluded.Lib</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Deterministic>true</Deterministic>
+    <LangVersion>10.0</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\Ony.OxygenNotIncluded.Lib\Ony.OxygenNotIncluded.Lib\Core\**\*.cs" />
+    <Compile Include="..\Ony.OxygenNotIncluded.Lib\Ony.OxygenNotIncluded.Lib\Extensions\**\*.cs" />
+    <Compile Include="..\Ony.OxygenNotIncluded.Lib\Ony.OxygenNotIncluded.Lib\Localization\**\*.cs" />
+    <Compile Include="..\Ony.OxygenNotIncluded.Lib\Ony.OxygenNotIncluded.Lib\Log\**\*.cs" />
+    <Compile Include="HarmonyNamespace.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="HarmonyLib" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="0Harmony" Private="false" />
+    <Reference Include="Assembly-CSharp" Private="false" />
+    <Reference Include="Assembly-CSharp-firstpass" Private="false" />
+    <Reference Include="Newtonsoft.Json" Private="false" />
+    <Reference Include="UnityEngine" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" Private="false" />
+    <Reference Include="UnityEngine.UI" Private="false" />
+    <Reference Include="UnityEngine.UIModule" Private="false" />
+  </ItemGroup>
+</Project>
