@@ -33,6 +33,10 @@ namespace OxygenNotIncluded.Mods.AutoPauseIncluded
 
 		public void Pause()
 		{
+			if (!IsEnabled())
+			{
+				return;
+			}
 			if (IsFullGamePause())
 			{
 				OpenPauseMenu();
@@ -49,9 +53,9 @@ namespace OxygenNotIncluded.Mods.AutoPauseIncluded
 
 		public void Resume()
 		{
-			if (IsFullGamePause() || !pausedByMod)
+			if (!IsEnabled() || IsFullGamePause() || !pausedByMod)
 			{
-				return; // Full Game Pause: user clicks to resume
+				return; // Full Game Pause: user clicks to resume; mod disabled
 			}
 			pausedByMod = false;
 			SpeedControlScreen speed = SpeedControlScreen.Instance;
@@ -74,6 +78,12 @@ namespace OxygenNotIncluded.Mods.AutoPauseIncluded
 		{
 			var settings = POptions.ReadSettings<AutoPauseOptions>();
 			return settings != null && settings.FullGamePause;
+		}
+
+		private bool IsEnabled()
+		{
+			var settings = POptions.ReadSettings<AutoPauseOptions>();
+			return settings != null && settings.AutoPauseEnabled;
 		}
 	}
 }

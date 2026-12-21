@@ -10,9 +10,14 @@ namespace OxygenNotIncluded.Mods.AutoPauseIncluded
 		[JsonProperty]
 		public bool FullGamePause { get; set; }
 
+		[Option("Enable Autopause", "Off: the mod's focus-loss pause is disabled, including the game's own pause with Full Game Pause on. On: enable the autopause feature.")]
+		[JsonProperty]
+		public bool AutoPauseEnabled { get; set; }
+
 		public AutoPauseOptions()
 		{
 			FullGamePause = false;
+			AutoPauseEnabled = true;
 		}
 	}
 }

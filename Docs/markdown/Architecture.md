@@ -8,7 +8,8 @@ flowchart LR
         A["AutoPauseMod<br/>UserMod2 entry point"]
         E["Engine<br/>StartUp of Ony"]
         P["PauseManager<br/>MonoBehaviour"]
-        O["AutoPauseOptions<br/>Full Game Pause setting"]
+        O["AutoPauseOptions<br/>Full Game Pause + Disable Autopause"]
+        AH["AutoPauseActionHandler<br/>in-game toggle action"]
         T["TranslationMod"]
         I["AssemblyInfo<br/>name and version"]
     end
@@ -29,9 +30,12 @@ flowchart LR
     A --> E
     A --> P
     A -->|registers| O
+    A -->|creates action| AH
+    AH -->|toggles AutoPauseEnabled| O
     E --> ONY
     A --> PLIB
     O --> PLIB
+    AH --> PLIB
     A -->|base.OnLoad PatchAll| HARM
     P -->|default mode| SPEED
     P -->|Full Game Pause on| PAUSE
@@ -58,6 +62,9 @@ sequenceDiagram
     Mod->>PL: PUtil.InitLibrary()
     Mod->>PL: RegisterOptions(AutoPauseOptions)
     PL-->>Game: "Full Game Pause" appears in the options menu
+    Mod->>PL: PActionManager.CreateAction("AutoPauseIncluded.AutoPauseToggle", ...)
+    PL-->>Game: "Disable Autopause" appears in the game options (default Shift+Q)
+    Mod->>PL: PPatchManager.RegisterPatchClass(AutoPauseActionHandler)
     Mod->>Ony: Engine.Start()
     Ony-->>Mod: ModInfo and translations ready
     Mod->>Scene: new GameObject("AutoPauseIncluded")
@@ -70,7 +77,7 @@ Without the GameObject step, `PauseManager` never exists, so focus events never 
 
 ## Focus to pause flow
 
-Unity calls `OnApplicationFocus` and `OnApplicationPause` on every MonoBehaviour. `PauseManager` handles them and branches on the Full Game Pause setting, read from PLib's saved settings each time.
+Unity calls `OnApplicationFocus` and `OnApplicationPause` on every MonoBehaviour. `PauseManager` handles them and checks the `AutoPauseEnabled` setting first, then branches on Full Game Pause, both read from PLib's saved settings each time.
 
 ```mermaid
 flowchart TD
@@ -78,7 +85,9 @@ flowchart TD
     Kind -- yes --> Pause["Pause()"]
     Kind -- no --> Resume["Resume()"]
 
-    Pause --> FG1{Full Game Pause on?}
+    Pause --> En1{AutoPauseEnabled on?}
+    En1 -- no --> Done0([mod disabled; do nothing])
+    En1 -- yes --> FG1{Full Game Pause on?}
     FG1 -- yes --> Menu{PauseScreen already open?}
     Menu -- no --> Open["PauseScreen.Show(true)<br/>same as Escape"]
     Menu -- yes --> Done1([nothing to do])
@@ -86,7 +95,9 @@ flowchart TD
     Spd -- yes --> SetPause["speed.Pause(false, false)<br/>same as Space bar<br/>pausedByMod = true"]
     Spd -- no --> Done2([nothing to do])
 
-    Resume --> FG2{Full Game Pause on?}
+    Resume --> En2{AutoPauseEnabled on?}
+    En2 -- no --> Done4([mod disabled; do nothing])
+    En2 -- yes --> FG2{Full Game Pause on?}
     FG2 -- yes --> Wait([no auto-resume; user clicks resume])
     FG2 -- no --> Mine{pausedByMod set?}
     Mine -- no --> Done3([leave the game alone])
@@ -99,9 +110,13 @@ The `pausedByMod` flag makes sure the mod only resumes a pause it started itself
 
 ```mermaid
 flowchart LR
-    Opt["AutoPauseOptions<br/>FullGamePause = false"] -->|PLib attribute Option| Menu["Options menu<br/>checkbox: Full Game Pause"]
+    Opt["AutoPauseOptions<br/>FullGamePause = false<br/>AutoPauseEnabled = true"] -->|PLib attribute Option| Menu["Mod options menu<br/>Full Game Pause, Enable Autopause"]
     Menu -->|player ticks| Save["PLib writes config.json<br/>in the mod folder"]
-    Save -->|POptions.ReadSettings on each focus event| Check["IsFullGamePause()"]
+    Act["Game options<br/>action: Disable Autopause<br/>default Shift+Q"] -->|key pressed| Handler["AutoPauseActionHandler.Toggle()<br/>flips AutoPauseEnabled"]
+    Handler -->|POptions.WriteSettings| Save
+    Btn["Pause menu button<br/>AutoPause Settings"] -->|click| Dialog["POptions.ShowDialog(AutoPauseOptions)"]
+    Dialog --> Menu
+    Save -->|POptions.ReadSettings on each focus event| Check["IsEnabled() / IsFullGamePause()"]
     Check --> PauseManager
 ```
 
